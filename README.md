@@ -18,6 +18,7 @@
 
 ```text
 .
+├── .github/workflows/           # GitHub Actions CI：测试、编译检查与部署包构建
 ├── app/                         # 应用代码
 │   ├── main.py                  # FastAPI 路由与应用生命周期
 │   ├── config.py                # TOML 配置读取、解析与校验
@@ -81,7 +82,10 @@ $env:HOOK_CONFIG = "D:\path\to\config.toml"
 
 ```powershell
 .venv/Scripts/python.exe -m pytest tests
+.venv/Scripts/python.exe -m compileall -q app tests
 ```
+
+GitHub Actions 工作流位于 `.github/workflows/ci.yml`，在 push、pull request 和手动触发时运行测试与编译检查，并上传 `webhook-cicd-<commit>.zip` 部署归档（保留 14 天）。归档包含 `app/`、`plans/`、`deploy/`、`requirements.txt` 和 `README.md`，不包含本地开发凭证配置。
 
 ## 配置与项目接入
 

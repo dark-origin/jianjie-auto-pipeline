@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: Test and build (Python 3.10)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run tests
+        run: python -m pytest tests
+
+      - name: Compile application and tests
+        run: python -m compileall -q app tests
+
+      - name: Build deployment archive
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZIP_DEFLATED, ZipFile
+
+          included = [Path("app"), Path("plans"), Path("deploy")]
+          included += [Path("requirements.txt"), Path("README.md")]
+          output = Path(f"dist/webhook-cicd-{os.environ['GITHUB_SHA'][:7]}.zip")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          with ZipFile(output, "w", ZIP_DEFLATED) as archive:
+              for entry in included:
+                  paths = [entry] if entry.is_file() else sorted(entry.rglob("*"))
+                  for path in paths:
+                      if path.is_file() and not any(part in {"__pycache__", ".pytest_cache"} for part in path.parts):
+                          archive.write(path, path.as_posix())
+          print(f"Built {output} ({output.stat().st_size} bytes)")
+          PY
+
+      - name: Upload deployment archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: webhook-cicd-${{ github.sha }}
+          path: dist/*.zip
+          if-no-files-found: error
+          retention-days: 14
