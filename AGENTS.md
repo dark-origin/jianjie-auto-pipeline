@@ -14,9 +14,11 @@
 | `plans/<项目>/releases/` | 按版本保存的发布产物 | 运行时生成；部署成功后按配置清理旧版本。 |
 | `plans/<项目>/logs/` | job 与阶段日志 | 运行时生成；日志路径为 `logs/<job_id>/<stage>.log`。不得写入密钥。 |
 | `plans/<项目>/current` | 当前发布版本入口 | 运行时软链接，由 deploy 阶段切换；不要将其作为普通文件提交。 |
+| `doc/` | 系统设计与时序文档 | 保存 `webhook-cicd-design.md`、`webhook-cicd-sequence.md` 及配套 XMind 文件；涉及设计契约的改动应同步更新。 |
+| `scripts/` | 本地开发便捷脚本 | `start.ps1` 创建虚拟环境、安装依赖并启动服务；不得写入凭证。 |
 | `deploy/` | 生产部署模板 | 放置无真实密钥的配置模板、systemd 和 Nginx 示例。实际服务器配置与证书保存在目标环境。 |
 | 仓库根目录 `config.toml` | 本地开发配置 | 仅使用开发凭证；不得放真实生产密钥。生产配置通过独立文件和环境变量管理。 |
-| `webhook-cicd-design.md`、`webhook-cicd-sequence.md` | 设计与流程文档 | 修改安全校验顺序、阶段语义、配置契约或部署行为时同步更新。 |
+| `doc/webhook-cicd-design.md`、`doc/webhook-cicd-sequence.md` | 设计与流程文档 | 修改安全校验顺序、阶段语义、配置契约或部署行为时同步更新。 |
 | `README.md` | 用户入口文档 | 保持快速开始、接口、配置和目录说明与实现一致。 |
 | `.venv/` | 本地 Python 虚拟环境 | 不提交；依赖版本由 `requirements.txt` 管理。 |
 | `.rpi/` | 本地 agent 工具状态 | 不放项目源码或运行数据；不提交会话临时状态。 |

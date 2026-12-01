@@ -2,7 +2,7 @@
 
 基于 FastAPI 的多仓库 Webhook 自动发布系统。接收 GitHub、Gitee、Gitea、GitLab 的 push 事件，完成来源与签名校验后，按配置执行 checkout、build、test、deploy 阶段，并可通过飞书机器人发送阶段通知。
 
-总体设计见 [webhook-cicd-design.md](webhook-cicd-design.md)，处理时序见 [webhook-cicd-sequence.md](webhook-cicd-sequence.md)。
+总体设计见 [doc/webhook-cicd-design.md](doc/webhook-cicd-design.md)，处理时序见 [doc/webhook-cicd-sequence.md](doc/webhook-cicd-sequence.md)。
 
 ## 功能
 
@@ -19,6 +19,8 @@
 ```text
 .
 ├── .github/workflows/           # GitHub Actions CI：测试、编译检查与部署包构建
+├── doc/                         # 自动发布系统设计与时序文档
+├── scripts/                     # 本地启动等便捷脚本
 ├── app/                         # 应用代码
 │   ├── main.py                  # FastAPI 路由与应用生命周期
 │   ├── config.py                # TOML 配置读取、解析与校验
@@ -41,7 +43,7 @@
 ├── requirements.txt             # Python 依赖
 ├── pytest.ini                   # pytest 配置
 ├── AGENTS.md                    # 本项目目录与协作规范
-└── webhook-cicd-*.md             # 设计与时序文档
+└── README.md                    # 项目介绍与使用说明
 ```
 
 ### 目录职责与维护规则
@@ -51,13 +53,33 @@
 - `plans/<项目>/commands/`：每个阶段一个 `<stage>.txt`，由流水线以 `bash -e` 执行。清单缺失时该阶段跳过。运行服务的账号应能读取清单，但不应能修改清单。
 - `plans/<项目>/files/`：可选的静态伴随文件，部署脚本可将其复制到版本目录。
 - `plans/<项目>/src/`、`releases/`、`logs/`、`current`：运行时状态和产物，不纳入版本控制。项目首次接入时可由运行服务创建。
+- `doc/`：集中存放 Markdown 设计文档与配套 XMind 文件。
+- `scripts/`：本地便捷脚本；`start.ps1` 创建虚拟环境、安装依赖并启动服务。
 - `deploy/`：部署样例。实际密钥、证书和服务器专属配置不放在仓库。
 - `config.toml`：当前是本地开发配置。不要把真实凭证写入并提交；生产配置以 `deploy/config.production.toml.example` 为起点，通过环境变量提供密钥。
 - `.venv/`：本地 Python 虚拟环境，不纳入版本控制。
 
 ## 本地运行
 
-在 Windows PowerShell 中：
+Windows PowerShell 可使用一键启动脚本。脚本会在缺少虚拟环境时创建 `.venv`，安装依赖，然后启动服务：
+
+```powershell
+.\scripts\start.ps1
+```
+
+可指定监听地址和端口；依赖已安装时可跳过安装：
+
+```powershell
+.\scripts\start.ps1 -HostAddress 0.0.0.0 -Port 8300 -SkipInstall
+```
+
+若执行策略阻止脚本，可临时绕过：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1
+```
+
+也可以手动运行以下命令：
 
 ```powershell
 py -m venv .venv
