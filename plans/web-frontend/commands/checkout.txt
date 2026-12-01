@@ -1,0 +1,13 @@
+# checkout 阶段：源码检出/更新
+# 可用环境变量：REPO BRANCH SHA RELEASE_ID SRC_DIR RELEASES_DIR RELEASE_DIR
+#              CURRENT_LINK PLAN_DIR FILES_DIR LOGS_DIR GIT_URL
+# 本阶段在 plan_dir 下执行；bash -e 任一步失败即中止
+cd "$SRC_DIR"
+if [ ! -d .git ]; then
+    git clone --depth 1 --branch "$BRANCH" "${GIT_URL:-<REPLACE_WITH_REPO_URL>}" .
+else
+    git fetch --depth 1 origin "$BRANCH"
+    git reset --hard "$SHA"
+fi
+git clean -fd
+echo "checkout done at $(git rev-parse HEAD)"

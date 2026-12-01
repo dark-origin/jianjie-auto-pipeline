@@ -1,0 +1,8 @@
+# deploy 阶段：伴随文件 + 原子切软链
+# 1) 复制伴随配置文件（可选）
+if [ -d "$FILES_DIR" ]; then
+    cp -r "$FILES_DIR"/. "$RELEASE_DIR"/
+fi
+# 2) 最后一行统一切软链；ln -sfn 为原子替换，切换期间无半成品状态
+ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
+echo "deployed: $CURRENT_LINK -> $RELEASE_DIR"

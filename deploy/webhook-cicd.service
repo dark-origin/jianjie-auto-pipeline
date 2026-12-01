@@ -1,0 +1,32 @@
+# /etc/systemd/system/webhook-cicd.service 样例
+# 部署约束：
+# 1. 专用低权限用户运行，只对 plans/*/src、releases、logs 可写
+# 2. commands/ 目录 700 且 Web 进程不可写
+# 3. 机密经环境变量注入（EnvironmentFile= 指向 600 权限文件）
+
+[Unit]
+Description=Webhook CI/CD auto deploy service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=deploy
+Group=deploy
+WorkingDirectory=/opt/webhook-cicd
+ExecStart=/opt/webhook-cicd/.venv/bin/python -m uvicorn app.main:app \
+    --host 127.0.0.1 --port 8300 --workers 1
+# 配置路径；机密文件内容形如 KEY=value，权限必须 600
+Environment=HOOK_CONFIG=/opt/webhook-cicd/config.toml
+EnvironmentFile=/etc/webhook-cicd/secrets.env
+Restart=always
+RestartSec=3
+# 加固
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/webhook-cicd/plans
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

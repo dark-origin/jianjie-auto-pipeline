@@ -1,0 +1,1 @@
+echo "checkout $RELEASE_ID into $SRC_DIR"

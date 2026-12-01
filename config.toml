@@ -1,0 +1,33 @@
+# 本地开发/自测配置：可直接启动，无需预先设置环境变量。
+# 生产部署请以 deploy/config.production.toml.example 为模板，并用 env:VAR 引用机密。
+
+[global]
+dedup_window_secs = 600
+max_body_bytes = 5242880
+history_size = 100
+# 本地默认关闭飞书通知，避免误发
+notify_enabled = false
+
+[defaults]
+timeout_secs = 1800
+keep_releases = 5
+log_tail_lines = 50
+# 本地开启，便于看到 404 的真实原因；生产必须 false
+debug = true
+ip_allowlist = []
+
+[[projects]]
+name = "web-frontend"
+platform = "github"
+repo = "example-org/web-frontend"
+branch = "main"
+# 本地明文凭证，仅用于开发；不要用于生产
+token = "dev-url-token-change-me"
+hook_token = "dev-hook-token-change-me"
+secret = "dev-webhook-secret-change-me"
+stages = ["checkout", "build", "test", "deploy"]
+plan_dir = "plans/web-frontend"
+# 留空则不发送通知
+feishu_webhook = ""
+feishu_secret = ""
+owner_id = ""

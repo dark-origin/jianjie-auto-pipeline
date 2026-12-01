@@ -1,0 +1,2 @@
+ln -sfn "$RELEASE_DIR" "$CURRENT_LINK"
+echo "deployed"

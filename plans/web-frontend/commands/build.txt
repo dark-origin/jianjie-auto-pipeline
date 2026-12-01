@@ -1,0 +1,8 @@
+# build 阶段：产物写入 $RELEASE_DIR
+cd "$SRC_DIR"
+npm ci --no-audit --no-fund
+npm run build
+# 把构建产物复制到版本目录（按实际项目调整输出目录）
+rm -rf "$RELEASE_DIR"/*
+cp -r dist/. "$RELEASE_DIR/"
+echo "build done -> $RELEASE_DIR"

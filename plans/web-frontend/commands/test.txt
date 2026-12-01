@@ -1,0 +1,4 @@
+# test 阶段：失败即中止发布
+cd "$SRC_DIR"
+npm run test -- --watchAll=false
+echo "test done"

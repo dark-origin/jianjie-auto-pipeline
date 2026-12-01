@@ -1,0 +1,76 @@
+# Webhook CI/CD 自动发布系统配置示例。
+# 密钥建议用 env:VAR 形式从环境变量取，避免入库；config.toml 本身可入库。
+
+[global]
+# 去重窗口秒数；Gitee 无 delivery id 时按 sha+窗口去重
+dedup_window_secs = 600
+# 请求体上限字节（与 Nginx client_max_body_size 5m 对齐）
+max_body_bytes = 5242880
+# /status 保留的终态任务数量
+history_size = 100
+# 生产必须 true；测试环境可 false 关闭飞书通知
+notify_enabled = true
+
+[defaults]
+timeout_secs = 1800
+keep_releases = 5
+log_tail_lines = 50
+debug = false
+# 全局 IP 白名单兜底（可被项目覆盖）
+ip_allowlist = []
+
+# ---------------------------------------------------------------- 示例项目 1：GitHub 前端
+[[projects]]
+name = "web-frontend"
+platform = "github"
+repo = "example-org/web-frontend"
+branch = "main"
+# URL token（浏览器/平台 webhook 配置里填这个）
+token = "env:WEB_FRONTEND_TOKEN"
+# 第二凭证，请求头 X-Hook-Token
+hook_token = "env:WEB_FRONTEND_HOOK_TOKEN"
+# GitHub webhook secret（签 body）
+secret = "env:WEB_FRONTEND_SECRET"
+ip_allowlist = ["140.82.112.0/20", "192.30.252.0/22"]
+stages = ["checkout", "build", "test", "deploy"]
+plan_dir = "plans/web-frontend"
+feishu_webhook = "env:FEISHU_WEBHOOK_FRONTEND"
+feishu_secret = "env:FEISHU_SECRET_FRONTEND"
+owner_id = "ou_frontend_owner"
+timeout_secs = 1800
+keep_releases = 5
+
+# ---------------------------------------------------------------- 示例项目 2：Gitee 后端
+[[projects]]
+name = "api-backend"
+platform = "gitee"
+repo = "example-org/api-backend"
+branch = "master"
+token = "env:API_BACKEND_TOKEN"
+hook_token = "env:API_BACKEND_HOOK_TOKEN"
+# Gitee 签名密钥（不签 body，须叠加时间窗口）
+secret = "env:API_BACKEND_SECRET"
+ip_allowlist = ["180.97.166.0/24"]
+stages = ["checkout", "build", "test", "deploy"]
+plan_dir = "plans/api-backend"
+feishu_webhook = "env:FEISHU_WEBHOOK_BACKEND"
+feishu_secret = "env:FEISHU_SECRET_BACKEND"
+owner_id = "ou_backend_owner"
+
+# ---------------------------------------------------------------- 示例项目 3：GitLab 内部服务
+[[projects]]
+name = "internal-tool"
+platform = "gitlab"
+repo = "internal/tools/service"
+branch = "main"
+token = "env:INTERNAL_TOOL_TOKEN"
+hook_token = "env:INTERNAL_TOOL_HOOK_TOKEN"
+secret = "env:INTERNAL_TOOL_SECRET"
+ip_allowlist = ["10.0.0.0/8"]
+stages = ["checkout", "build", "deploy"]
+plan_dir = "plans/internal-tool"
+feishu_webhook = "env:FEISHU_WEBHOOK_TOOL"
+owner_id = "ou_tool_owner"
+# 私有仓库 clone 地址（可选，默认由 checkout.txt 自行处理）
+git_url = "git@gitlab.example.com:internal/tools/service.git"
+deploy_key = "/home/deploy/.ssh/id_ed25519_deploy"

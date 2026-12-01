@@ -1,0 +1,47 @@
+# /etc/nginx/conf.d/webhook-cicd.conf 样例
+# 关键约束：
+# 1. 必须覆盖 X-Real-IP（IP 白名单依赖它）；禁止透传客户端自带 X-Forwarded-For
+# 2. body 原样转发，不改写不压缩，否则验签失败
+# 3. /hook 不记录 query string（token 不落日志）
+# 4. client_max_body_size 与 config.toml 的 max_body_bytes 对齐
+
+server {
+    listen 443 ssl;
+    server_name hook.example.com;
+
+    ssl_certificate     /etc/nginx/ssl/hook.example.com.fullchain.pem;
+    ssl_certificate_key /etc/nginx/ssl/hook.example.com.key;
+
+    # 不记录含 token 的访问日志；错误日志保留
+    access_log off;
+
+    location /hook {
+        proxy_pass http://127.0.0.1:8300;
+        proxy_http_version 1.1;
+        # 真实来源 IP，verify.py 只信任这个头
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header Host $host;
+        # 清除客户端可伪造的头
+        proxy_set_header X-Forwarded-For "";
+        proxy_set_header X-Forwarded-Proto "";
+        # body 原样转发
+        proxy_pass_request_body on;
+        client_max_body_size 5m;
+        # 平台等待响应不超过 30s；任务本身异步执行
+        proxy_read_timeout 30s;
+        proxy_connect_timeout 5s;
+    }
+
+    location /health {
+        proxy_pass http://127.0.0.1:8300;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    # /status 建议加额外网络层限制（内网或 VPN 才可达）
+    location /status {
+        allow 10.0.0.0/8;
+        deny all;
+        proxy_pass http://127.0.0.1:8300;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
